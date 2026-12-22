@@ -1,0 +1,36 @@
+# The rex global that Rex injects, for selene.
+# Rex runs gopher-lua, which implements Lua 5.1.
+# Only the functions this plugin calls are listed; add one here before calling it.
+# Reference: https://www.superlogical.com/rex/docs/reference/lua
+---
+base: lua51
+name: rex
+globals:
+  rex.action:
+    args:
+      - type: table
+  rex.bind:
+    args:
+      - type: string
+      - type: any
+      - type: table
+        required: false
+  rex.exec:
+    args:
+      - type: table
+      - type: table
+        required: false
+  rex.layout.block:
+    args:
+      - type: table
+  rex.log:
+    args:
+      - type: string
+      - type: string
+        required: false
+  rex.session.new_window:
+    args:
+      - type: table
+  rex.ui.pick:
+    args:
+      - type: table
