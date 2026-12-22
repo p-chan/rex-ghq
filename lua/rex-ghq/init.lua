@@ -79,7 +79,7 @@ local function resolve_ghq(opts)
     resolved_ghq = path
     return resolved_ghq
   end
-  return nil, opts.ghq .. " not found. Set the full path with setup{ ghq = \"/path/to/ghq\" }"
+  return nil, opts.ghq .. ' not found. Set the full path with setup{ ghq = "/path/to/ghq" }'
 end
 
 local function list_items(opts)
@@ -116,11 +116,11 @@ function M.open(opts)
     error("rex-ghq: " .. tostring(err))
   end
 
-  local dir, why, detail = rex.ui.pick{
+  local dir, why, detail = rex.ui.pick({
     title = opts.title,
     placeholder = "Filter repositories",
     items = items,
-  }
+  })
   if dir == nil then
     if why ~= "cancelled" then
       error("rex-ghq: picker failed: " .. tostring(why) .. " " .. tostring(detail))
@@ -128,12 +128,12 @@ function M.open(opts)
     return nil
   end
 
-  return rex.session.new_window{
-    layout = rex.layout.block{
+  return rex.session.new_window({
+    layout = rex.layout.block({
       flavor = opts.flavor,
       options = { cwd = dir },
-    },
-  }
+    }),
+  })
 end
 
 function M.setup(user_opts)
@@ -145,7 +145,7 @@ function M.setup(user_opts)
     opts[k] = v
   end
 
-  rex.action{
+  rex.action({
     name = opts.name,
     title = opts.title,
     category = "ghq",
@@ -153,7 +153,7 @@ function M.setup(user_opts)
     run = function()
       return M.open(opts)
     end,
-  }
+  })
 
   if opts.key then
     rex.bind(opts.key, opts.name)
