@@ -1,0 +1,10 @@
+[tools]
+"aqua:JohnnyMorganz/StyLua" = "2.7.0"
+
+[tasks.format]
+description = "Format Lua files"
+run = "stylua ."
+
+[tasks."format:check"]
+description = "Check that Lua files are formatted"
+run = "stylua --check ."
