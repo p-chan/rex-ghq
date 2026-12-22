@@ -68,6 +68,19 @@ You can also bind the action yourself:
 rex.bind("cmd+g", "ghq_open")
 ```
 
+## Development
+
+The formatter ([StyLua](https://github.com/JohnnyMorganz/StyLua)) and the linter ([selene](https://github.com/Kampfkarren/selene)) are managed with [mise](https://mise.jdx.dev), at the versions pinned in `mise.toml`. CI runs the same checks.
+
+```sh
+mise install           # Install StyLua and selene
+mise run format        # Format the Lua files
+mise run format:check  # Check that the Lua files are formatted
+mise run lint          # Lint the Lua files
+```
+
+selene knows the `rex` global from `rex.yml`, which lists the functions this plugin calls with their arguments. Before calling another one, add it there, following the [Rex Lua API reference](https://www.superlogical.com/rex/docs/reference/lua).
+
 ## License
 
 [MIT](LICENSE)

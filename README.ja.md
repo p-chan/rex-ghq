@@ -68,6 +68,19 @@ require("rex-ghq").setup({
 rex.bind("cmd+g", "ghq_open")
 ```
 
+## 開発
+
+フォーマッタ（[StyLua](https://github.com/JohnnyMorganz/StyLua)）とリンター（[selene](https://github.com/Kampfkarren/selene)）は [mise](https://mise.jdx.dev) で管理していて、バージョンは `mise.toml` で固定しています。CI でも同じチェックを実行します。
+
+```sh
+mise install           # StyLua と selene をインストールする
+mise run format        # Lua のファイルを整形する
+mise run format:check  # Lua のファイルが整形済みか確かめる
+mise run lint          # Lua のファイルをリントする
+```
+
+selene は、`rex` グローバルを `rex.yml` で知ります。`rex.yml` には、このプラグインが呼ぶ関数とその引数を書いています。ほかの関数を呼ぶときは、[Rex の Lua API リファレンス](https://www.superlogical.com/rex/docs/reference/lua)を見て、先に `rex.yml` に追加してください。
+
 ## ライセンス
 
 [MIT](LICENSE)
