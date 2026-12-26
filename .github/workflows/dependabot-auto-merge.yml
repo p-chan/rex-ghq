@@ -10,32 +10,25 @@ jobs:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-slim
     permissions:
-      contents: write
-      pull-requests: write
+      pull-requests: read
     steps:
       - id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
-      # Merging with GITHUB_TOKEN does not trigger the Release workflow.
-      # That is fine here: release-please does not release for dependency updates of actions.
-      - name: Enable auto-merge for minor and patch updates of actions that CI exercises
-        env:
-          # Keep in sync with the ci-minor-and-patch group in dependabot.yml.
-          AUTO_MERGE_ACTIONS: '["actions/checkout", "jdx/mise-action"]'
-          UPDATED_DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
-          GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: |
-          eligible=$(jq -n '
-            (env.AUTO_MERGE_ACTIONS | fromjson) as $allowed
-            | env.UPDATED_DEPENDENCIES | fromjson
-            | length > 0 and all(.[];
-                (.dependencyName | IN($allowed[]))
-                and (.updateType | IN("version-update:semver-minor", "version-update:semver-patch")))
-          ')
+      # A GitHub App token, unlike GITHUB_TOKEN, lets the merge trigger the Release workflow,
+      # so a broken update of the release actions shows up right after the merge.
+      # The private key must also be stored in the Dependabot secrets.
+      - id: app-token
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
-          if [ "$eligible" = true ]; then
-            gh pr merge --auto --squash "$PR_URL"
-          else
-            echo "Not eligible for auto-merge; merge it by hand."
-          fi
+      - if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
