@@ -1,0 +1,25 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # A dependency joins the first group it matches.
+    groups:
+      # Exercised by CI on pull requests, so dependabot-auto-merge.yml merges these.
+      # Keep the patterns in sync with AUTO_MERGE_ACTIONS there.
+      ci-minor-and-patch:
+        patterns:
+          - actions/checkout
+          - jdx/mise-action
+        update-types:
+          - minor
+          - patch
+      # Not exercised by CI on pull requests, so these are merged by hand.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch

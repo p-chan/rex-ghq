@@ -1,0 +1,41 @@
+name: Dependabot auto-merge
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Merging with GITHUB_TOKEN does not trigger the Release workflow.
+      # That is fine here: release-please does not release for dependency updates of actions.
+      - name: Enable auto-merge for minor and patch updates of actions that CI exercises
+        env:
+          # Keep in sync with the ci-minor-and-patch group in dependabot.yml.
+          AUTO_MERGE_ACTIONS: '["actions/checkout", "jdx/mise-action"]'
+          UPDATED_DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          eligible=$(jq -n '
+            (env.AUTO_MERGE_ACTIONS | fromjson) as $allowed
+            | env.UPDATED_DEPENDENCIES | fromjson
+            | length > 0 and all(.[];
+                (.dependencyName | IN($allowed[]))
+                and (.updateType | IN("version-update:semver-minor", "version-update:semver-patch")))
+          ')
+
+          if [ "$eligible" = true ]; then
+            gh pr merge --auto --squash "$PR_URL"
+          else
+            echo "Not eligible for auto-merge; merge it by hand."
+          fi
